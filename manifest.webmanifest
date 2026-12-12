@@ -1,0 +1,18 @@
+{
+  "name": "AI Gia Sư 1–12",
+  "short_name": "AI Gia Sư",
+  "description": "Gia sư AI 1–12 chuẩn SGK Việt Nam cho iOS, macOS, Windows & Web",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F7FC",
+  "theme_color": "#1565C0",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
