@@ -642,6 +642,28 @@ Trả về JSON:
                 </label>
                 <button class="outline-btn" id="btn-refresh-key">🔄 Tải lại danh sách API & Mode mới</button>
               </div>
+              <div class="step-card card-lavender">
+                <strong>🔗 Chia sẻ & Link tải cài đặt</strong>
+                <span style="font-size:12px;color:#475569;">Gửi cho bạn bè, học sinh, phụ huynh cài đặt trên mọi thiết bị</span>
+                ${[
+                  ['🌐 Trang tải tất cả phiên bản', 'https://github.com/chimien581/GiaSuAI-Releases/releases/latest'],
+                  ['🤖 Android (APK)', 'https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Giai-Toan-universal.apk'],
+                  ['🍎 iPhone / iPad & Web', 'https://chimien581.github.io/GiaSuAI-Releases/'],
+                  ['💻 macOS Apple Silicon', 'https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Gia-Su-macOS-AppleSilicon.dmg'],
+                  ['💻 macOS Intel', 'https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Gia-Su-macOS-Intel.dmg'],
+                  ['🪟 Windows (Setup)', 'https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Gia-Su-Windows-Setup.exe']
+                ].map(([label, url]) => `
+                  <div class="step-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:12.5px;font-weight:700;">${label}</div>
+                      <div style="font-size:11px;color:#1565C0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${url.replace('https://', '')}</div>
+                    </div>
+                    <button class="outline-btn" data-copy-url="${url}" style="padding:5px 9px;font-size:11px;">📋 Copy</button>
+                    <a class="outline-btn" href="${url}" target="_blank" rel="noopener" style="padding:5px 9px;font-size:11px;text-decoration:none;">⬇️</a>
+                  </div>
+                `).join('')}
+                <button class="cta-gradient-btn" id="btn-share-all" style="padding:10px 14px;font-size:13px;">📤 Chia sẻ tất cả link cài đặt</button>
+              </div>
             </div>
             <div class="modal-footer">
               <button class="outline-btn" id="close-modal-2" style="flex:1;">Đóng</button>
@@ -1030,6 +1052,36 @@ Trả về JSON:
         if (list.length) state.availableModels = [...new Set([...list, ...DEFAULT_MODELS])];
         render();
       };
+      document.querySelectorAll('[data-copy-url]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(b.dataset.copyUrl);
+            b.textContent = '✓ Đã chép';
+            setTimeout(() => { b.textContent = '📋 Copy'; }, 1500);
+          } catch {
+            prompt('Sao chép link sau:', b.dataset.copyUrl);
+          }
+        };
+      });
+      document.getElementById('btn-share-all')?.addEventListener('click', async () => {
+        const shareText = [
+          '📚 AI Gia Sư 1–12 – Gia sư AI chuẩn SGK Việt Nam',
+          '🌐 Trang tải tất cả phiên bản: https://github.com/chimien581/GiaSuAI-Releases/releases/latest',
+          '🤖 Android (APK): https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Giai-Toan-universal.apk',
+          '🍎 iPhone/iPad & Web: https://chimien581.github.io/GiaSuAI-Releases/',
+          '💻 macOS Apple Silicon: https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Gia-Su-macOS-AppleSilicon.dmg',
+          '🪟 Windows: https://github.com/chimien581/GiaSuAI-Releases/releases/latest/download/AI-Gia-Su-Windows-Setup.exe'
+        ].join('\n');
+        if (navigator.share) {
+          try { await navigator.share({ title: 'AI Gia Sư 1–12', text: shareText }); return; } catch {}
+        }
+        try {
+          await navigator.clipboard.writeText(shareText);
+          alert('Đã sao chép toàn bộ link chia sẻ!');
+        } catch {
+          prompt('Sao chép nội dung chia sẻ:', shareText);
+        }
+      });
       document.getElementById('save-settings').onclick = () => {
         state.apiKey = document.getElementById('set-apikey').value.trim();
         state.modelName = document.getElementById('set-model').value;
